@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CALCBLOC — Sharp Calculations</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e8280b;
+    --black: #0e0e0e;
+    --white: #f5f2eb;
+    --gray: #c8c4ba;
+    --gray2: #e8e4dc;
+    --gray3: #f0ece4;
+    --ink: #1a1a1a;
+    --line: 2px solid var(--black);
+    --line-thin: 1px solid rgba(14,14,14,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--white);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TOP STRIPE */
+  .top-stripe {
+    background: var(--black);
+    height: 6px;
+    width: 100%;
+    display: flex;
+  }
+  .top-stripe-seg {
+    height: 100%;
+    flex: 1;
+  }
+  .top-stripe-seg:nth-child(1) { background: var(--black); }
+  .top-stripe-seg:nth-child(2) { background: var(--red); }
+  .top-stripe-seg:nth-child(3) { background: var(--black); }
+
+  .wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 0 80px;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: var(--line);
+    padding: 32px 40px 28px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 20px;
+  }
+  .brand-block {}
+  .brand-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 300;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    color: var(--black);
+    text-transform: uppercase;
+  }
+  .tagline {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--gray);
+    margin-top: 10px;
+    letter-spacing: 0.05em;
+  }
+  .header-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: var(--black);
+    color: var(--white);
+    padding: 6px 10px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* TABS */
+  .tab-rail {
+    display: flex;
+    border-bottom: var(--line);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 20px 8px;
+    border: none;
+    background: transparent;
+    border-right: var(--line);
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray);
+    transition: all 0.15s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn .tab-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--gray);
+    letter-spacing: 0.08em;
+  }
+  .tab-btn:hover { background: var(--gray3); color: var(--ink); }
+  .tab-btn.active {
+    background: var(--black);
+    color: var(--white);
+  }
+  .tab-btn.active .tab-num { color: var(--red); }
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; animation: sliceIn 0.2s ease both; }
+  @keyframes sliceIn {
+    from { opacity: 0; transform: translateX(12px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* SECTION HEADER */
+  .section-head {
+    padding: 24px 40px;
+    border-bottom: var(--line-thin);
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+  }
+  .section-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 4rem;
+    line-height: 1;
+    color: var(--gray2);
+  }
+  .section-title-group h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .section-title-group p {
+    font-size: 0.7rem;
+    color: var(--gray);
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* GRID CONTENT */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: var(--line-thin);
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: var(--line-thin);
+  }
+  .cell {
+    padding: 28px 40px;
+    border-right: var(--line-thin);
+    position: relative;
+  }
+  .cell:last-child { border-right: none; }
+  .cell-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cell-label::before {
+    content: '▶';
+    font-size: 0.5rem;
+    color: var(--red);
+  }
+
+  /* Inputs */
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--black);
+    padding: 10px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input:focus, select:focus { border-color: var(--red); }
+  select {
+    cursor: pointer;
+    border-radius: 0;
+    background: var(--white);
+  }
+  option { font-family: 'Space Mono', monospace; }
+
+  /* Range slider */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--gray2);
+    border: none;
+    border-bottom: none;
+    margin: 12px 0 6px;
+    padding: 0;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--black);
+    border: 3px solid var(--red);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: var(--black);
+    border: 3px solid var(--red);
+    cursor: pointer; border-radius: 0;
+  }
+
+  /* CALCULATE BUTTON */
+  .btn-row {
+    padding: 0 40px 0;
+    border-bottom: var(--line-thin);
+  }
+  .calc-btn {
+    width: 100%;
+    border: none;
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.2rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 20px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .calc-btn:hover { background: var(--red); }
+  .calc-btn:active { transform: scaleX(0.99); }
+  .calc-btn .btn-arrow { font-size: 1.4rem; }
+
+  /* RESULT STRIP */
+  .result-strip {
+    border-bottom: var(--line);
+    display: none;
+  }
+  .result-strip.show { display: flex; animation: stripIn 0.3s ease both; }
+  @keyframes stripIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .result-cell {
+    flex: 1;
+    padding: 28px 40px;
+    border-right: var(--line-thin);
+    position: relative;
+  }
+  .result-cell:last-child { border-right: none; }
+  .result-cell::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 40px; right: 40px;
+    height: 3px;
+    background: var(--red);
+  }
+  .result-cell.accent::before { background: var(--black); }
+  .r-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+  .r-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1;
+    color: var(--black);
+    letter-spacing: -0.01em;
+  }
+  .r-value.highlight { color: var(--red); }
+  .r-sub {
+    font-size: 0.68rem;
+    color: var(--gray);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* RANGE LABEL */
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.62rem;
+    color: var(--gray);
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+  .range-display {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 2rem;
+    color: var(--ink);
+    line-height: 1;
+    margin-top: 4px;
+  }
+  .range-unit {
+    font-size: 1rem;
+    color: var(--gray);
+    margin-left: 2px;
+  }
+
+  /* TIP BREAKDOWN TABLE */
+  .breakdown-grid {
+    padding: 28px 40px;
+    border-bottom: var(--line-thin);
+    display: none;
+  }
+  .breakdown-grid.show { display: block; }
+  .bk-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bk-label::before { content: '▶'; font-size: 0.5rem; color: var(--red); }
+  .bk-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px 32px;
+    padding: 10px 0;
+    border-bottom: var(--line-thin);
+    font-size: 0.8rem;
+    align-items: center;
+  }
+  .bk-row:last-child { border-bottom: none; }
+  .bk-row .person-id { font-weight: 700; color: var(--ink); }
+  .bk-row .bk-amt { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.2rem; color: var(--black); }
+  .bk-row .bk-tip { font-size: 0.72rem; color: var(--gray); }
+
+  /* UNIT CONVERTER */
+  .convert-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 10px;
+    border-right: var(--line-thin);
+  }
+  .arrow-icon {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    background: var(--black);
+    color: var(--white);
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .arrow-icon:hover { background: var(--red); border-color: var(--red); }
+
+  .unit-tabs {
+    display: flex;
+    padding: 20px 40px;
+    border-bottom: var(--line-thin);
+    gap: 0;
+  }
+  .unit-tab {
+    padding: 8px 18px;
+    border: var(--line);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: transparent;
+    color: var(--gray);
+    margin-right: -2px;
+    transition: all 0.15s;
+  }
+  .unit-tab:hover { background: var(--gray3); color: var(--ink); }
+  .unit-tab.active { background: var(--black); color: var(--white); z-index: 1; }
+
+  /* STANDARD CALC */
+  .calc-display-panel {
+    padding: 28px 40px 20px;
+    border-bottom: var(--line-thin);
+    background: var(--black);
+    position: relative;
+  }
+  .calc-display-panel::before {
+    content: 'CALCBLOC OS v2.1';
+    position: absolute;
+    top: 10px; left: 40px;
+    font-size: 0.55rem;
+    color: rgba(245,242,235,0.25);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .disp-expr {
+    font-size: 0.75rem;
+    color: rgba(245,242,235,0.35);
+    min-height: 18px;
+    margin-bottom: 8px;
+    letter-spacing: 0.06em;
+    text-align: right;
+    word-break: break-all;
+  }
+  .disp-main {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    color: var(--white);
+    text-align: right;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    word-break: break-all;
+  }
+  .disp-main.error { color: var(--red); font-size: 1.4rem; }
+
+  .calc-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .kb {
+    padding: 22px 8px;
+    border: none;
+    border-right: var(--line-thin);
+    border-bottom: var(--line-thin);
+    background: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.1s;
+    text-transform: uppercase;
+  }
+  .kb:last-child { border-right: none; }
+  .kb:nth-child(4n) { border-right: none; }
+  .kb:hover { background: var(--gray3); }
+  .kb:active { background: var(--gray2); transform: scale(0.97); }
+  .kb.fn { background: var(--gray3); color: var(--gray); }
+  .kb.fn:hover { background: var(--gray2); color: var(--ink); }
+  .kb.op { background: var(--gray2); color: var(--ink); font-size: 1.5rem; }
+  .kb.op:hover { background: var(--black); color: var(--white); }
+  .kb.op.active-op { background: var(--red); color: var(--white); }
+  .kb.eq {
+    background: var(--red);
+    color: var(--white);
+    font-size: 1.8rem;
+  }
+  .kb.eq:hover { background: var(--black); }
+  .kb.zero { grid-column: span 2; border-right: var(--line-thin); }
+
+  /* HISTORY TICKER */
+  .history-ticker {
+    padding: 12px 40px;
+    border-bottom: var(--line-thin);
+    background: var(--gray3);
+    font-size: 0.7rem;
+    color: var(--gray);
+    letter-spacing: 0.06em;
+    min-height: 40px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .ticker-label { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .ticker-items {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ticker-items::-webkit-scrollbar { display: none; }
+  .tick-item {
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 3px 8px;
+    border: var(--line-thin);
+    transition: all 0.15s;
+  }
+  .tick-item:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+  .tick-item .ti-result { color: var(--red); font-weight: 700; }
+
+  /* FOOTER */
+  footer {
+    margin-top: 60px;
+    padding: 24px 40px;
+    border-top: var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: var(--gray);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  footer .footer-mark {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    color: var(--black);
+    letter-spacing: 0.05em;
+  }
+
+  /* Error msg */
+  .err {
+    font-size: 0.68rem;
+    color: var(--red);
+    letter-spacing: 0.06em;
+    margin-top: 6px;
+    display: none;
+  }
+  .err.show { display: block; }
+
+  @media(max-width: 600px) {
+    header { padding: 20px 20px 16px; }
+    .cell, .section-head, .btn-row, .result-cell,
+    .breakdown-grid, .unit-tabs, .history-ticker,
+    .calc-display-panel, footer { padding-left: 20px; padding-right: 20px; }
+    .result-cell::before { left: 20px; right: 20px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 .cell, .grid-3 .cell { border-right: none; border-bottom: var(--line-thin); }
+    .tab-btn { font-size: 0.75rem; padding: 14px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-stripe">
+  <div class="top-stripe-seg"></div>
+  <div class="top-stripe-seg"></div>
+  <div class="top-stripe-seg"></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand-block">
+      <div class="brand-tag">// Sharp calculations</div>
+      <h1>CALC<br>BLOC</h1>
+      <div class="tagline">SPLIT · CONVERT · CALCULATE</div>
+    </div>
+    <div class="header-badge">PRECISION TOOLS</div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tab-rail">
+    <button class="tab-btn active" data-tab="tip" onclick="switchTab('tip',this)">
+      <span class="tab-num">01</span>
+      TIP SPLITTER
+    </button>
+    <button class="tab-btn" data-tab="unit" onclick="switchTab('unit',this)">
+      <span class="tab-num">02</span>
+      UNIT CONVERTER
+    </button>
+    <button class="tab-btn" data-tab="calc" onclick="switchTab('calc',this)">
+      <span class="tab-num">03</span>
+      CALCULATOR
+    </button>
+  </div>
+
+  <!-- ======= TIP SPLITTER ======= -->
+  <div class="panel active" id="panel-tip">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div class="section-title-group">
+        <h2>Tip Splitter</h2>
+        <p>// ENTER BILL DETAILS BELOW</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="cell">
+        <div class="cell-label">Bill Amount</div>
+        <input type="number" id="bill" placeholder="0.00" min="0" step="0.01" oninput="calcTip()">
+        <span class="err" id="bill-err">Enter a valid bill amount</span>
+      </div>
+      <div class="cell" style="border-right:none">
+        <div class="cell-label">Number of People</div>
+        <div class="range-display"><span id="ppl-val">2</span><span class="range-unit">ppl</span></div>
+        <input type="range" id="ppl" min="1" max="20" value="2" oninput="updatePpl(this.value); calcTip()">
+        <div class="range-labels"><span>1</span><span>20</span></div>
+      </div>
+    </div>
+
+    <div class="cell" style="border-bottom: 1px solid rgba(14,14,14,0.2); padding-bottom:12px">
+      <div class="cell-label">Tip Percentage</div>
+      <div class="range-display"><span id="tip-val">18</span><span class="range-unit">%</span></div>
+      <input type="range" id="tip-pct" min="0" max="50" value="18" oninput="updateTip(this.value); calcTip()">
+      <div class="range-labels"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span><span>50%</span></div>
+    </div>
+
+    <!-- Quick tip presets -->
+    <div class="cell" style="border-bottom: 1px solid rgba(14,14,14,0.2); display:flex; gap:8px; align-items:center">
+      <div class="cell-label" style="margin-bottom:0; white-space:nowrap">Quick pick →</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button onclick="setTip(10)" class="kb fn" style="padding:8px 14px; font-size:0.85rem; border: 1px solid rgba(14,14,14,0.2)">10%</button>
+        <button onclick="setTip(15)" class="kb fn" style="padding:8px 14px; font-size:0.85rem; border: 1px solid rgba(14,14,14,0.2)">15%</button>
+        <button onclick="setTip(18)" class="kb fn" style="padding:8px 14px; font-size:0.85rem; border: 1px solid rgba(14,14,14,0.2)">18%</button>
+        <button onclick="setTip(20)" class="kb fn" style="padding:8px 14px; font-size:0.85rem; border: 1px solid rgba(14,14,14,0.2)">20%</button>
+        <button onclick="setTip(25)" class="kb fn" style="padding:8px 14px; font-size:0.85rem; border: 1px solid rgba(14,14,14,0.2)">25%</button>
+      </div>
+    </div>
+
+    <div class="result-strip show" id="tip-result">
+      <div class="result-cell">
+        <div class="r-label">// Tip Amount</div>
+        <div class="r-value highlight" id="r-tip">$0.00</div>
+        <div class="r-sub">Total tip for the table</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">// Total Bill</div>
+        <div class="r-value" id="r-total">$0.00</div>
+        <div class="r-sub">Bill + tip</div>
+      </div>
+      <div class="result-cell accent">
+        <div class="r-label">// Per Person</div>
+        <div class="r-value highlight" id="r-per">$0.00</div>
+        <div class="r-sub">Each person pays</div>
+      </div>
+    </div>
+
+    <div class="breakdown-grid show" id="tip-breakdown">
+      <div class="bk-label">// Per person breakdown</div>
+      <div id="bk-list"></div>
+    </div>
+  </div>
+
+  <!-- ======= UNIT CONVERTER ======= -->
+  <div class="panel" id="panel-unit">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div class="section-title-group">
+        <h2>Unit Converter</h2>
+        <p>// SELECT CATEGORY AND CONVERT</p>
+      </div>
+    </div>
+
+    <div class="unit-tabs">
+      <button class="unit-tab active" onclick="setUnitCat('length',this)">LENGTH</button>
+      <button class="unit-tab" onclick="setUnitCat('weight',this)">WEIGHT</button>
+      <button class="unit-tab" onclick="setUnitCat('temp',this)">TEMP</button>
+      <button class="unit-tab" onclick="setUnitCat('area',this)">AREA</button>
+      <button class="unit-tab" onclick="setUnitCat('speed',this)">SPEED</button>
+    </div>
+
+    <div class="grid-2" style="align-items:end">
+      <div class="cell">
+        <div class="cell-label">From Unit</div>
+        <select id="unit-from" onchange="convertUnit()">
+        </select>
+      </div>
+      <div class="convert-arrow">
+        <div class="arrow-icon" onclick="swapUnits()" title="Swap">⇄</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="border-bottom: 1px solid rgba(14,14,14,0.2); align-items:end">
+      <div class="cell">
+        <div class="cell-label">Input Value</div>
+        <input type="number" id="unit-input" value="1" oninput="convertUnit()">
+      </div>
+      <div class="cell" style="border-right:none">
+        <div class="cell-label">To Unit</div>
+        <select id="unit-to" onchange="convertUnit()">
+        </select>
+      </div>
+    </div>
+
+    <div class="result-strip show" id="unit-result">
+      <div class="result-cell">
+        <div class="r-label">// Converted Value</div>
+        <div class="r-value highlight" id="r-converted">—</div>
+        <div class="r-sub" id="r-unit-label">Select units above</div>
+      </div>
+      <div class="result-cell">
+        <div class="r-label">// Formula</div>
+        <div class="r-value" id="r-formula" style="font-size:1.2rem; color:var(--gray); font-family:'Space Mono',monospace; font-weight:400; letter-spacing:-0.01em">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= STANDARD CALCULATOR ======= -->
+  <div class="panel" id="panel-calc">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div class="section-title-group">
+        <h2>Calculator</h2>
+        <p>// KEYBOARD SUPPORTED</p>
+      </div>
+    </div>
+
+    <div class="calc-display-panel">
+      <div class="disp-expr" id="c-expr"></div>
+      <div class="disp-main" id="c-disp">0</div>
+    </div>
+
+    <div class="calc-btns">
+      <button class="kb fn" onclick="cFn('AC')">AC</button>
+      <button class="kb fn" onclick="cFn('+/-')">+/−</button>
+      <button class="kb fn" onclick="cFn('%')">%</button>
+      <button class="kb op" id="op-÷" onclick="cOp('÷')">÷</button>
+
+      <button class="kb" onclick="cNum('7')">7</button>
+      <button class="kb" onclick="cNum('8')">8</button>
+      <button class="kb" onclick="cNum('9')">9</button>
+      <button class="kb op" id="op-×" onclick="cOp('×')">×</button>
+
+      <button class="kb" onclick="cNum('4')">4</button>
+      <button class="kb" onclick="cNum('5')">5</button>
+      <button class="kb" onclick="cNum('6')">6</button>
+      <button class="kb op" id="op-−" onclick="cOp('−')">−</button>
+
+      <button class="kb" onclick="cNum('1')">1</button>
+      <button class="kb" onclick="cNum('2')">2</button>
+      <button class="kb" onclick="cNum('3')">3</button>
+      <button class="kb op" id="op-+" onclick="cOp('+')">+</button>
+
+      <button class="kb zero" onclick="cNum('0')">0</button>
+      <button class="kb" onclick="cDot()">.</button>
+      <button class="kb eq" onclick="cEq()">=</button>
+    </div>
+
+    <div class="history-ticker">
+      <span class="ticker-label">LOG //</span>
+      <div class="ticker-items" id="c-hist"></div>
+    </div>
+  </div>
+
+</div><!-- end wrapper -->
+
+<footer>
+  <span class="footer-mark">CALCBLOC</span>
+  <span>Sharp · Precise · Unapologetic</span>
+  <span>v2.1.0</span>
+</footer>
+
+<script>
+// =================== TABS ===================
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// =================== TIP SPLITTER ===================
+function updatePpl(v) { document.getElementById('ppl-val').textContent = v; }
+function updateTip(v) { document.getElementById('tip-val').textContent = v; }
+function setTip(v) {
+  document.getElementById('tip-pct').value = v;
+  updateTip(v);
+  calcTip();
+}
+
+function calcTip() {
+  const bill = parseFloat(document.getElementById('bill').value) || 0;
+  const ppl  = parseInt(document.getElementById('ppl').value);
+  const pct  = parseFloat(document.getElementById('tip-pct').value);
+
+  const tipAmt  = bill * pct / 100;
+  const total   = bill + tipAmt;
+  const perPerson = total / ppl;
+
+  const fmt = v => '$' + v.toFixed(2);
+  document.getElementById('r-tip').textContent   = fmt(tipAmt);
+  document.getElementById('r-total').textContent = fmt(total);
+  document.getElementById('r-per').textContent   = fmt(perPerson);
+
+  // Breakdown
+  const list = document.getElementById('bk-list');
+  list.innerHTML = '';
+  for (let i = 1; i <= ppl; i++) {
+    const row = document.createElement('div');
+    row.className = 'bk-row';
+    row.innerHTML = `
+      <span class="person-id">Person ${i}</span>
+      <span class="bk-tip">tip: ${fmt(tipAmt / ppl)}</span>
+      <span class="bk-amt">${fmt(perPerson)}</span>
+    `;
+    list.appendChild(row);
+  }
+}
+calcTip();
+
+// =================== UNIT CONVERTER ===================
+const UNITS = {
+  length: {
+    units: ['meter','kilometer','centimeter','millimeter','inch','foot','yard','mile','nautical mile'],
+    toBase: { meter:1, kilometer:1000, centimeter:0.01, millimeter:0.001, inch:0.0254, foot:0.3048, yard:0.9144, mile:1609.344, 'nautical mile':1852 }
+  },
+  weight: {
+    units: ['kilogram','gram','milligram','pound','ounce','ton','stone'],
+    toBase: { kilogram:1, gram:0.001, milligram:0.000001, pound:0.453592, ounce:0.0283495, ton:1000, stone:6.35029 }
+  },
+  temp: {
+    units: ['celsius','fahrenheit','kelvin'],
+    toBase: null
+  },
+  area: {
+    units: ['m²','km²','cm²','ft²','in²','acre','hectare'],
+    toBase: { 'm²':1,'km²':1e6,'cm²':0.0001,'ft²':0.092903,'in²':0.00064516,'acre':4046.86,'hectare':10000 }
+  },
+  speed: {
+    units: ['m/s','km/h','mph','knot','ft/s'],
+    toBase: { 'm/s':1,'km/h':0.277778,'mph':0.44704,'knot':0.514444,'ft/s':0.3048 }
+  }
+};
+
+let currentCat = 'length';
+
+function setUnitCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.unit-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  populateSelects();
+  convertUnit();
+}
+
+function populateSelects() {
+  const { units } = UNITS[currentCat];
+  ['unit-from','unit-to'].forEach((id, i) => {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = units.map(u => `<option value="${u}" ${u === cur ? 'selected':''}>${u.toUpperCase()}</option>`).join('');
+    if (i === 1 && units.length > 1 && !cur) sel.value = units[1];
+  });
+}
+
+function swapUnits() {
+  const from = document.getElementById('unit-from');
+  const to   = document.getElementById('unit-to');
+  [from.value, to.value] = [to.value, from.value];
+  convertUnit();
+}
+
+function convertUnit() {
+  const val  = parseFloat(document.getElementById('unit-input').value);
+  const from = document.getElementById('unit-from').value;
+  const to   = document.getElementById('unit-to').value;
+  const cat  = UNITS[currentCat];
+  let result;
+
+  if (isNaN(val)) { document.getElementById('r-converted').textContent = '—'; return; }
+
+  if (currentCat === 'temp') {
+    // celsius base
+    let celsius;
+    if (from === 'celsius')    celsius = val;
+    else if (from === 'fahrenheit') celsius = (val - 32) * 5/9;
+    else celsius = val - 273.15;
+
+    if (to === 'celsius')    result = celsius;
+    else if (to === 'fahrenheit') result = celsius * 9/5 + 32;
+    else result = celsius + 273.15;
+  } else {
+    const base = val * cat.toBase[from];
+    result = base / cat.toBase[to];
+  }
+
+  const formatted = Math.abs(result) >= 1e9 || (Math.abs(result) < 0.001 && result !== 0)
+    ? result.toExponential(4)
+    : parseFloat(result.toPrecision(8)).toString();
+
+  document.getElementById('r-converted').textContent = formatted;
+  document.getElementById('r-unit-label').textContent = `${from} → ${to}`;
+
+  const ratio = currentCat === 'temp' ? '—' :
+    `1 ${from} = ${parseFloat((UNITS[currentCat].toBase[from] / UNITS[currentCat].toBase[to]).toPrecision(6))} ${to}`;
+  document.getElementById('r-formula').textContent = ratio;
+}
+
+populateSelects();
+convertUnit();
+
+// =================== STANDARD CALCULATOR ===================
+let cCur = '0', cPrev = '', cOper = '', cReset = false;
+
+function cDisp() { return document.getElementById('c-disp'); }
+function cExpr() { return document.getElementById('c-expr'); }
+
+function cUpdate(v) {
+  cDisp().textContent = v;
+  cDisp().className = 'disp-main' + (v === 'Error' ? ' error' : '');
+  // font size
+  const len = String(v).length;
+  cDisp().style.fontSize = len > 14 ? '1.6rem' : len > 10 ? '2.2rem' : len > 7 ? '3rem' : '';
+}
+
+function cNum(n) {
+  if (cReset) { cCur = n; cReset = false; }
+  else cCur = cCur === '0' ? n : cCur.length < 13 ? cCur + n : cCur;
+  cUpdate(cCur);
+}
+function cDot() {
+  if (cReset) { cCur = '0.'; cReset = false; }
+  else if (!cCur.includes('.')) cCur += '.';
+  cUpdate(cCur);
+}
+function cOp(op) {
+  if (cOper && !cReset) cEq(true);
+  cPrev = cCur; cOper = op; cReset = true;
+  cExpr().textContent = cPrev + ' ' + op;
+  document.querySelectorAll('.kb.op').forEach(b => b.classList.remove('active-op'));
+  const el = document.getElementById('op-' + op);
+  if (el) el.classList.add('active-op');
+}
+function cEq(chain = false) {
+  if (!cOper || !cPrev) return;
+  const a = parseFloat(cPrev), b = parseFloat(cCur);
+  let r;
+  if (cOper === '+') r = a + b;
+  else if (cOper === '−') r = a - b;
+  else if (cOper === '×') r = a * b;
+  else if (cOper === '÷') {
+    if (b === 0) { cUpdate('Error'); cExpr().textContent = ''; cOper = ''; cPrev = ''; cReset = true; return; }
+    r = a / b;
+  }
+  const rounded = parseFloat(r.toPrecision(12));
+  const disp = String(rounded).length > 13 ? rounded.toExponential(4) : String(rounded);
+  if (!chain) {
+    const expr = `${cPrev} ${cOper} ${cCur}`;
+    cExpr().textContent = expr + ' =';
+    const hist = document.getElementById('c-hist');
+    const item = document.createElement('span');
+    item.className = 'tick-item';
+    item.innerHTML = `${expr} <span class="ti-result">= ${disp}</span>`;
+    item.onclick = () => { cCur = disp; cReset = false; cUpdate(cCur); cExpr().textContent = ''; };
+    hist.prepend(item);
+    cOper = ''; cPrev = '';
+  }
+  cCur = disp;
+  cUpdate(cCur);
+  cReset = !chain;
+  if (!chain) document.querySelectorAll('.kb.op').forEach(b => b.classList.remove('active-op'));
+}
+function cFn(fn) {
+  document.querySelectorAll('.kb.op').forEach(b => b.classList.remove('active-op'));
+  if (fn === 'AC') { cCur = '0'; cPrev = ''; cOper = ''; cReset = false; cUpdate('0'); cExpr().textContent = ''; }
+  else if (fn === '+/-') { cCur = String(parseFloat(cCur) * -1); cUpdate(cCur); }
+  else if (fn === '%')   { cCur = String(parseFloat(cCur) / 100); cUpdate(cCur); }
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  const calcActive = document.getElementById('panel-calc').classList.contains('active');
+  if (!calcActive) return;
+  if (e.key >= '0' && e.key <= '9') cNum(e.key);
+  else if (e.key === '.') cDot();
+  else if (e.key === '+') cOp('+');
+  else if (e.key === '-') cOp('−');
+  else if (e.key === '*') cOp('×');
+  else if (e.key === '/') { e.preventDefault(); cOp('÷'); }
+  else if (e.key === '%') cFn('%');
+  else if (e.key === 'Enter' || e.key === '=') cEq();
+  else if (e.key === 'Escape') cFn('AC');
+  else if (e.key === 'Backspace') {
+    if (!cReset && cCur.length > 1) cCur = cCur.slice(0,-1);
+    else cCur = '0';
+    cUpdate(cCur);
+  }
+});
+</script>
+</body>
+</html>
